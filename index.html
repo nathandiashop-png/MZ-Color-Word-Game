@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MZ Color Word Game</title>
+    <style>
+        /* Modern Design Overhaul */
+        :root {
+            --primary-color: #4facfe;
+            --secondary-color: #00f2fe;
+            --accent-color: #28a745;
+            --danger-color: #ff4b2b;
+            --text-dark: #2d3436;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--text-dark);
+        }
+
+        .hidden { display: none !important; }
+        
+        /* Containers */
+        #login-screen, #admin-screen, #game-screen, #reward-screen { 
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem; 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
+            width: 360px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* Logo Style Added */
+        .logo-container {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 15px auto;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--primary-color);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2, h3 { color: #4834d4; margin-bottom: 1.5rem; }
+
+        /* Inputs & Buttons */
+        input { 
+            padding: 12px 15px; 
+            margin: 10px 0; 
+            border: 2px solid #eee; 
+            border-radius: 12px; 
+            width: 90%; 
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input:focus { outline: none; border-color: var(--primary-color); }
+
+        button { 
+            padding: 12px 25px; 
+            background: linear-gradient(to right, #6a11cb 0%, #2575fc 100%);
+            color: white; 
+            border: none; 
+            border-radius: 12px; 
+            cursor: pointer; 
+            margin: 10px 5px; 
+            font-weight: bold;
+            font-size: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+        button:active { transform: translateY(0); }
+
+        .admin-btn { background: linear-gradient(to right, #00b09b, #96c93d); }
+        .copy-btn { background: #6c5ce7; padding: 5px 10px; font-size: 12px; margin-left: 5px; }
+        .delete-btn { background: var(--danger-color); padding: 5px 10px; font-size: 12px; margin-left: 5px; }
+
+        /* Game Specifics */
+        #game-screen { width: 420px; }
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 25px; 
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        .timer { font-size: 26px; color: #d63031; font-family: 'Courier New', Courier, monospace; font-weight: bold; }
+        .score { font-size: 20px; font-weight: bold; color: #2d3436; }
+        .question-box { 
+            margin-bottom: 25px; 
+            font-size: 20px; 
+            background: #eee;
+            padding: 15px;
+            border-radius: 12px;
+            line-height: 1.5;
+        }
+        
+        .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .box { 
+            height: 90px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            border-radius: 15px; 
+            cursor: pointer; 
+            font-size: 18px; 
+            color: white; 
+            border: none;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .box:hover { transform: scale(1.05); box-shadow: 0 8px 15px rgba(0,0,0,0.2); }
+
+        .limit-info { 
+            margin-top: 20px; 
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            font-size: 14px; 
+            color: #636e72; 
+        }
+
+        #userList div {
+            background: #f1f2f6;
+            margin: 5px 0;
+            padding: 8px 12px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .telegram-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #0088cc;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-screen">
+        <div class="logo-container">
+            <img src="https://i.postimg.cc/x8nKwQs8/Screenshot-2026-02-19-09-21-54-986-com-alightcreative-motion-edit.jpg" alt="Website Logo">
+        </div>
+        <h2>မင်္ဂလာပါ MZ Color Word Game မှ ကြိုဆိုပါတယ်</h2>
+        <p style="color: #636e72;">ဂိမ်းကို ဆော့ရန် Mg Zan ခွင်ပြုထားသော password ဝင်ဆော့လို့ရပါမယ် ဂိမ်းတွင် 10ပွဲ ဆော့လို့ ရပါမယ် 10ပွဲဆော့လို့ 10ပွဲလုံးနိုင်ရင် Dia11လုံး free ရပါမယ်</p>
+        <input type="password" id="passwordInput" placeholder="Password ကို ဤနေရာမှာရိုက်ပါ"> <br>
+        <button onclick="checkLogin()">Login ဝင်မည်</button>
+        <p id="loginError" style="color: #d63031; font-size: 14px; margin-top: 10px;"></p>
+    </div>
+
+    <div id="admin-screen" class="hidden">
+        <h3>🛠 Admin Panel</h3>
+        <input type="text" id="newUserPass" placeholder="User Password အသစ်">
+        <button class="admin-btn" onclick="createUser()">အကောင့်ထုတ်မည်</button>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;">
+        <div id="userList" style="text-align: left; max-height: 200px; overflow-y: auto; padding-right: 5px;"></div>
+        <button onclick="location.reload()" style="background: #636e72;">ထွက်မည်</button>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div class="header">
+            <div id="timerDisplay" class="timer">00.00.05</div>
+            <div class="score">ရမှတ်: <span id="scoreDisplay" style="color: #0984e3;">0</span></div>
+        </div>
+        <div class="question-box">
+            အောက်က လေးထောင့်ကွက်ထဲက <br>
+            "<span id="targetWord" style="font-weight: bold; color: #d63031; font-size: 24px;">...</span>" <br> ကို ရွေးပါ
+        </div>
+        <div class="grid" id="gameGrid"></div>
+        <div class="limit-info">
+            ကျန်ရှိသည့်အကြိမ်ရေ: <span id="playLimit" style="font-weight: bold; color: #2d3436;">10</span> / 10
+        </div>
+    </div>
+
+    <div id="reward-screen" class="hidden">
+        <div style="font-size: 60px;">💎</div>
+        <h2 style="color: #28a745;">Winner!</h2>
+        <p>သင်သည် ၁၀ ပွဲလုံးနိုင်ခဲ့သည့်အတွက်<br><b>Mobile Legends Diamond (၁၁) လုံး</b> ရရှိပါသည်။</p>
+        <p style="color: #d63031; font-weight: bold;">⚠️ အရေးကြီးသည်- ယခု Screen ကို Screenshot ရိုက်ထားပါ</p>
+        <p style="font-size: 14px; color: #666;">Diamond ထုတ်ယူရန် Screenshot ပြပြီး အောက်ပါ Telegram သို့ ဆက်သွယ်ပါ</p>
+        <a href="https://t.me/mgzan201" class="telegram-btn" target="_blank">📲 Telegram Contact (@mgzan201)</a>
+        <br><br>
+        <button onclick="location.reload()">ပိတ်မည်</button>
+    </div>
+
+    <script>
+        const DB_URL = "https://mgzandiamondsshop-default-rtdb.firebaseio.com/users";
+        
+        const loginScreen = document.getElementById('login-screen');
+        const adminScreen = document.getElementById('admin-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const rewardScreen = document.getElementById('reward-screen');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const targetWordSpan = document.getElementById('targetWord');
+        const gameGrid = document.getElementById('gameGrid');
+        const playLimitSpan = document.getElementById('playLimit');
+
+        let score = 0;
+        let timeLeft = 5;
+        let timerInterval;
+        let canClick = true;
+        let currentUserKey = null;
+        let currentPlays = 0;
+
+        const colorData = [
+            { name: "အဝါ", color: "#32CD32" }, { name: "အဖြူ", color: "#FFD700" },
+            { name: "မီးခိုး", color: "#00CED1" }, { name: "အပြာ", color: "#DA70D6" },
+            { name: "အစိမ်း", color: "#FFA500" }, { name: "လိမ္မော်", color: "#FFFFFF" },
+            { name: "အပြာနု", color: "#FF4500" }, { name: "အနီ", color: "#0000FF" },
+            { name: "ခရမ်း", color: "#808080" }
+        ];
+
+        async function checkLogin() {
+            const pass = document.getElementById('passwordInput').value;
+            if (pass === "Mgzan2010") {
+                loginScreen.classList.add('hidden');
+                adminScreen.classList.remove('hidden');
+                loadUsers();
+                return;
+            }
+            const response = await fetch(`${DB_URL}.json`);
+            const users = await response.json();
+            let found = false;
+            for (let key in users) {
+                if (users[key].password === pass) {
+                    if (users[key].plays >= 10) {
+                        alert("သင့်ရဲ့ ကစားပွဲပြီးဆုံးသွားပါပြီ ဆက်ဆော့လို့မရပါ");
+                        return;
+                    }
+                    currentUserKey = key;
+                    currentPlays = users[key].plays;
+                    found = true;
+                    break;
+                }
+            }
+            if (found) {
+                loginScreen.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+                updatePlayLimitDisplay();
+                startGame();
+            } else {
+                document.getElementById('loginError').innerText = "Password မှားနေပါသည် သို့မဟုတ် အကောင့်မရှိပါ။";
+            }
+        }
+
+        async function createUser() {
+            const pass = document.getElementById('newUserPass').value;
+            if (!pass) return;
+            await fetch(`${DB_URL}.json`, {
+                method: 'POST',
+                body: JSON.stringify({ password: pass, plays: 0 })
+            });
+            document.getElementById('newUserPass').value = '';
+            loadUsers();
+        }
+
+        async function loadUsers() {
+            const response = await fetch(`${DB_URL}.json`);
+            const users = await response.json();
+            const list = document.getElementById('userList');
+            list.innerHTML = '<b style="color:#636e72; font-size:14px;">Users List:</b><br>';
+            if (users) {
+                for (let key in users) {
+                    list.innerHTML += `<div>
+                        <span>🔑 ${users[key].password} (${users[key].plays}/10)</span> 
+                        <span>
+                            <button class="copy-btn" onclick="copyPass('${users[key].password}')">Copy</button>
+                            <button class="delete-btn" onclick="deleteUser('${key}')">ဖျက်မည်</button>
+                        </span>
+                    </div>`;
+                }
+            }
+        }
+
+        function copyPass(pass) {
+            navigator.clipboard.writeText(pass);
+            alert("Password copied: " + pass);
+        }
+
+        async function deleteUser(key) {
+            if(confirm("ဤအကောင့်ကို ဖျက်ရန် သေချာပါသလား?")) {
+                await fetch(`${DB_URL}/${key}.json`, { method: 'DELETE' });
+                loadUsers();
+            }
+        }
+
+        function startGame() {
+            score = 0;
+            scoreDisplay.innerText = score;
+            nextLevel();
+        }
+
+        function startTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 5;
+            timerDisplay.innerText = `00.00.05`;
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.innerText = `00.00.0${timeLeft}`;
+                if (timeLeft <= 0) {
+                    handleChoice(false);
+                }
+            }, 1000);
+        }
+
+        function nextLevel() {
+            if (currentPlays >= 10) return;
+            canClick = true;
+            startTimer();
+            const randomTarget = colorData[Math.floor(Math.random() * colorData.length)];
+            targetWordSpan.innerText = randomTarget.name;
+            const shuffled = [...colorData].sort(() => 0.5 - Math.random());
+            gameGrid.innerHTML = '';
+            shuffled.forEach(item => {
+                const box = document.createElement('div');
+                box.className = 'box';
+                box.style.backgroundColor = item.color;
+                box.innerText = item.name;
+                box.onclick = () => handleChoice(item.name === randomTarget.name);
+                gameGrid.appendChild(box);
+            });
+        }
+
+        async function handleChoice(isCorrect) {
+            if (!canClick) return;
+            canClick = false; 
+            clearInterval(timerInterval);
+
+            currentPlays++;
+            fetch(`${DB_URL}/${currentUserKey}.json`, {
+                method: 'PATCH',
+                body: JSON.stringify({ plays: currentPlays })
+            });
+            
+            updatePlayLimitDisplay();
+
+            if (isCorrect) {
+                score++;
+                scoreDisplay.innerText = score;
+                scoreDisplay.style.color = "#28a745";
+            } else {
+                scoreDisplay.style.color = "#d63031";
+            }
+
+            setTimeout(() => {
+                if (currentPlays >= 10) {
+                    if (score >= 10) {
+                        gameScreen.classList.add('hidden');
+                        rewardScreen.classList.remove('hidden');
+                    } else {
+                        alert("သင့်ရဲ့ ကစားပွဲပြီးဆုံးသွားပါပြီ ဆက်ဆော့လို့မရပါ \nစုစုပေါင်းရမှတ်: " + score);
+                        location.reload();
+                    }
+                } else {
+                    nextLevel();
+                }
+            }, 500);
+        }
+
+        function updatePlayLimitDisplay() {
+            playLimitSpan.innerText = 10 - currentPlays;
+        }
+    </script>
+</body>
+</html>
